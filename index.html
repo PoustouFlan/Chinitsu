@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chinitsu</title>
+
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://poustouflan.com/chinitsu">
+    <meta property="og:title" content="Chinitsu">
+    <meta property="og:description" content="Normal sudoku rules apply. Each of the eight shaded regions contains a valid 14-tiles Riichi Mahjong Chinitsu hand.">
+    <meta property="og:image" content="https://poustouflan.com/chinitsu/chinitsu_short.png">
+
+    <meta property="twitter:card" content="summary_large_image">
+    <meta property="twitter:url" content="https://poustouflan.com/chinitsu">
+    <meta property="twitter:title" content="Chinitsu">
+    <meta property="twitter:description" content="Normal sudoku rules apply. Each of the eight shaded regions contains a valid 14-tiles Riichi Mahjong Chinitsu hand.">
+    <meta property="twitter:image" content="https://poustouflan.com/chinitsu/chinitsu_short.png">
+
+
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="style.css">
+    <link rel="icon" type="image/png" href="./favicon.ico"/>
+</head>
+<body class="bg-gray-50 text-gray-800 font-sans p-4 sm:p-6 pb-20 overflow-x-hidden">
+
+    <div class="max-w-7xl mx-auto flex flex-col items-center">
+        <div class="flex flex-col md:flex-row justify-between items-center mb-6 border-b pb-4 w-full gap-4">
+            <div class="text-center md:text-left">
+                <h1 class="text-4xl font-bold" id="title">Chinitsu</h1>
+                <p class="text-sm text-gray-500 mt-1">by PoustouFlan</p>
+            </div>
+            <div class="flex flex-wrap justify-center items-center gap-4 sm:gap-6">
+                <div class="flex items-center gap-3 bg-white px-4 py-2 border rounded shadow">
+                    <div class="text-xl sm:text-2xl font-mono font-bold text-indigo-700 w-[70px] sm:w-[85px] text-center">
+                        <span id="timer">00:00</span>
+                    </div>
+                    <button onclick="togglePause()" class="text-gray-400 hover:text-indigo-500 transition px-2 border-l border-gray-200" title="Pause/Play Timer" id="pause-btn">
+                        <svg id="pause-icon" xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" viewBox="0 0 20 20" fill="currentColor">
+                            <path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zM7 8a1 1 0 012 0v4a1 1 0 11-2 0V8zm5-1a1 1 0 00-1 1v4a1 1 0 102 0V8a1 1 0 00-1-1z" clip-rule="evenodd" />
+                        </svg>
+                    </button>
+                    <button onclick="resetGame()" class="text-gray-400 hover:text-red-500 transition px-2 border-l border-gray-200" title="Reset Puzzle" id="reset-btn">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
+                            <path fill-rule="evenodd" d="M4 2a1 1 0 011 1v2.101a7.002 7.002 0 0111.601 2.566 1 1 0 11-1.885.666A5.002 5.002 0 005.999 7H9a1 1 0 010 2H4a1 1 0 01-1-1V3a1 1 0 011-1zm.008 9.057a1 1 0 011.276.61A5.002 5.002 0 0014.001 13H11a1 1 0 110-2h5a1 1 0 011 1v5a1 1 0 11-2 0v-2.101a7.002 7.002 0 01-11.601-2.566 1 1 0 01.61-1.276z" clip-rule="evenodd" />
+                        </svg>
+                    </button>
+                </div>
+		<div class="space-x-2 sm:space-x-4 flex items-center">
+                    <a href="chinitsu.pdf" download class="px-3 sm:px-4 py-2 bg-indigo-600 text-white font-bold rounded shadow hover:bg-indigo-700 transition text-sm sm:text-base" id="pdf-btn">Download PDF</a>
+                    <button onclick="toggleLang()" class="px-3 sm:px-4 py-2 bg-gray-200 text-gray-800 font-bold rounded shadow hover:bg-gray-300 transition text-sm sm:text-base">EN / JP</button>
+                </div>
+            </div>
+        </div>
+
+	<div class="grid grid-cols-1 xl:grid-cols-[auto_auto] justify-center justify-items-center xl:items-start gap-8 xl:gap-x-10 w-full mt-2">
+
+            <div class="flex flex-col items-center flex-shrink-0 w-full xl:w-auto xl:col-start-1">
+
+                <div id="mobile-legend" class="block lg:hidden w-full max-w-[400px] sm:max-w-[450px] mb-4 p-4 bg-white border border-gray-200 shadow rounded text-sm">
+                </div>
+
+                <div class="flex flex-row items-center justify-center gap-1 sm:gap-2 flex-shrink-0 w-full overflow-hidden pb-2">
+                    <div class="grid grid-rows-3 h-[300px] sm:h-[450px] w-[35px] sm:w-[45px] lg:w-[160px] text-right pr-1 lg:pr-2">
+                        <div class="flex items-center justify-end"><div id="lbl-0" class="label-R yaku-label text-center lg:text-right w-full"></div></div>
+                        <div class="flex items-center justify-end"><div id="lbl-7" class="label-B yaku-label text-center lg:text-right w-full"></div></div>
+                        <div class="flex items-center justify-end"><div id="lbl-6" class="label-R yaku-label text-center lg:text-right w-full"></div></div>
+                    </div>
+
+                    <div class="flex flex-col items-center flex-shrink-0">
+                        <div id="lbl-1" class="h-8 sm:h-10 flex items-center justify-center whitespace-nowrap label-G yaku-label"></div>
+
+                        <div id="board-container" class="relative w-[300px] sm:w-[450px] h-[300px] sm:h-[450px] flex-shrink-0 border-2 sm:border-4 border-black box-content shadow-lg bg-white transition duration-300">
+                            <div id="sudoku-grid" class="grid grid-cols-9 grid-rows-9 w-full h-full relative z-20"></div>
+
+                            <svg viewBox="0 0 9 9" class="absolute top-0 left-0 w-full h-full pointer-events-none" style="z-index: 30;">
+                                <path d="M 0.04,0.04 L 2.96,0.04 L 2.96,1.04 L 3.96,1.04 L 3.96,3.96 L 1.04,3.96 L 1.04,2.96 L 0.04,2.96 Z" fill="none" stroke="#b30000" stroke-width="0.04" stroke-dasharray="0.1,0.1" stroke-linecap="round" stroke-linejoin="round"/>
+                                <path d="M 1.04,0.04 L 7.96,0.04 L 7.96,0.96 L 6.96,0.96 L 6.96,1.96 L 6.04,1.96 L 6.04,0.96 L 4.96,0.96 L 4.96,2.04 L 5.96,2.04 L 5.96,2.96 L 4.96,2.96 L 4.96,3.96 L 4.04,3.96 L 4.04,2.96 L 3.04,2.96 L 3.04,2.04 L 4.04,2.04 L 4.04,0.96 L 2.96,0.96 L 2.96,1.96 L 2.04,1.96 L 2.04,0.96 L 1.04,0.96 Z" fill="none" stroke="#009900" stroke-width="0.04" stroke-linecap="round" stroke-linejoin="round"/>
+                                <path d="M 6.04,0.04 L 8.96,0.04 L 8.96,2.96 L 7.96,2.96 L 7.96,3.96 L 5.04,3.96 L 5.04,1.04 L 6.04,1.04 Z" fill="none" stroke="#b30000" stroke-width="0.04" stroke-dasharray="0.1,0.1" stroke-linecap="round" stroke-linejoin="round"/>
+                                <path d="M 7.04,1.04 L 7.96,1.04 L 7.96,2.04 L 8.96,2.04 L 8.96,6.96 L 7.96,6.96 L 7.96,7.96 L 7.04,7.96 L 7.04,6.96 L 6.04,6.96 L 6.04,6.04 L 8.04,6.04 L 8.04,4.96 L 5.04,4.96 L 5.04,4.04 L 8.04,4.04 L 8.04,2.96 L 6.04,2.96 L 6.04,2.04 L 7.04,2.04 Z" fill="none" stroke="#0000b3" stroke-width="0.04" stroke-linecap="round" stroke-linejoin="round"/>
+                                <g transform="rotate(180 4.5 4.5)">
+                                    <path d="M 0.04,0.04 L 2.96,0.04 L 2.96,1.04 L 3.96,1.04 L 3.96,3.96 L 1.04,3.96 L 1.04,2.96 L 0.04,2.96 Z" fill="none" stroke="#b30000" stroke-width="0.04" stroke-dasharray="0.1,0.1" stroke-linecap="round" stroke-linejoin="round"/>
+                                    <path d="M 1.04,0.04 L 7.96,0.04 L 7.96,0.96 L 6.96,0.96 L 6.96,1.96 L 6.04,1.96 L 6.04,0.96 L 4.96,0.96 L 4.96,2.04 L 5.96,2.04 L 5.96,2.96 L 4.96,2.96 L 4.96,3.96 L 4.04,3.96 L 4.04,2.96 L 3.04,2.96 L 3.04,2.04 L 4.04,2.04 L 4.04,0.96 L 2.96,0.96 L 2.96,1.96 L 2.04,1.96 L 2.04,0.96 L 1.04,0.96 Z" fill="none" stroke="#009900" stroke-width="0.04" stroke-linecap="round" stroke-linejoin="round"/>
+                                    <path d="M 6.04,0.04 L 8.96,0.04 L 8.96,2.96 L 7.96,2.96 L 7.96,3.96 L 5.04,3.96 L 5.04,1.04 L 6.04,1.04 Z" fill="none" stroke="#b30000" stroke-width="0.04" stroke-dasharray="0.1,0.1" stroke-linecap="round" stroke-linejoin="round"/>
+                                    <path d="M 7.04,1.04 L 7.96,1.04 L 7.96,2.04 L 8.96,2.04 L 8.96,6.96 L 7.96,6.96 L 7.96,7.96 L 7.04,7.96 L 7.04,6.96 L 6.04,6.96 L 6.04,6.04 L 8.04,6.04 L 8.04,4.96 L 5.04,4.96 L 5.04,4.04 L 8.04,4.04 L 8.04,2.96 L 6.04,2.96 L 6.04,2.04 L 7.04,2.04 Z" fill="none" stroke="#0000b3" stroke-width="0.04" stroke-linecap="round" stroke-linejoin="round"/>
+                                </g>
+                                <path d="M 3,0 L 3,9 M 6,0 L 6,9 M 0,3 L 9,3 M 0,6 L 9,6" fill="none" stroke="#000" stroke-width="0.05" stroke-linecap="round" />
+                            </svg>
+                        </div>
+
+                        <div id="lbl-5" class="h-8 sm:h-10 flex items-center justify-center whitespace-nowrap label-G yaku-label"></div>
+                    </div>
+
+                    <div class="grid grid-rows-3 h-[300px] sm:h-[450px] w-[35px] sm:w-[45px] lg:w-[160px] text-left pl-1 lg:pl-2">
+                        <div class="flex items-center justify-start"><div id="lbl-2" class="label-R yaku-label text-center lg:text-left w-full"></div></div>
+                        <div class="flex items-center justify-start"><div id="lbl-3" class="label-B yaku-label text-center lg:text-left w-full"></div></div>
+                        <div class="flex items-center justify-start"><div id="lbl-4" class="label-R yaku-label text-center lg:text-left w-full"></div></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="w-full max-w-[320px] lg:w-64 bg-white p-4 sm:p-5 rounded shadow-lg border border-gray-200 select-none flex-shrink-0 mt-4 xl:mt-[40px] xl:col-start-2 xl:row-span-2 xl:justify-self-start">
+                <div class="flex justify-between bg-gray-200 rounded p-1 mb-4 sm:mb-5">
+                    <button id="mode-normal" class="flex-1 py-1 rounded bg-white shadow text-xs sm:text-sm font-bold text-gray-800 transition" onclick="setMode('normal')">Normal</button>
+                    <button id="mode-corner" class="flex-1 py-1 rounded text-xs sm:text-sm text-gray-500 hover:text-gray-800 transition" onclick="setMode('corner')">Corner</button>
+                    <button id="mode-center" class="flex-1 py-1 rounded text-xs sm:text-sm text-gray-500 hover:text-gray-800 transition" onclick="setMode('center')">Center</button>
+                </div>
+
+                <div class="grid grid-cols-3 gap-2">
+                    <button class="bg-indigo-50 hover:bg-indigo-100 text-indigo-900 font-bold text-xl sm:text-2xl py-2 sm:py-3 rounded border transition" onclick="inputDigit(1)">1</button>
+                    <button class="bg-indigo-50 hover:bg-indigo-100 text-indigo-900 font-bold text-xl sm:text-2xl py-2 sm:py-3 rounded border transition" onclick="inputDigit(2)">2</button>
+                    <button class="bg-indigo-50 hover:bg-indigo-100 text-indigo-900 font-bold text-xl sm:text-2xl py-2 sm:py-3 rounded border transition" onclick="inputDigit(3)">3</button>
+                    <button class="bg-indigo-50 hover:bg-indigo-100 text-indigo-900 font-bold text-xl sm:text-2xl py-2 sm:py-3 rounded border transition" onclick="inputDigit(4)">4</button>
+                    <button class="bg-indigo-50 hover:bg-indigo-100 text-indigo-900 font-bold text-xl sm:text-2xl py-2 sm:py-3 rounded border transition" onclick="inputDigit(5)">5</button>
+                    <button class="bg-indigo-50 hover:bg-indigo-100 text-indigo-900 font-bold text-xl sm:text-2xl py-2 sm:py-3 rounded border transition" onclick="inputDigit(6)">6</button>
+                    <button class="bg-indigo-50 hover:bg-indigo-100 text-indigo-900 font-bold text-xl sm:text-2xl py-2 sm:py-3 rounded border transition" onclick="inputDigit(7)">7</button>
+                    <button class="bg-indigo-50 hover:bg-indigo-100 text-indigo-900 font-bold text-xl sm:text-2xl py-2 sm:py-3 rounded border transition" onclick="inputDigit(8)">8</button>
+                    <button class="bg-indigo-50 hover:bg-indigo-100 text-indigo-900 font-bold text-xl sm:text-2xl py-2 sm:py-3 rounded border transition" onclick="inputDigit(9)">9</button>
+
+                    <div class="col-span-3 grid grid-cols-2 gap-2 mt-1">
+                        <button class="bg-gray-100 hover:bg-gray-200 text-gray-700 font-bold py-2 rounded border transition text-sm sm:text-base opacity-50 cursor-not-allowed" onclick="undo()" id="undo-btn" disabled>↩ Undo</button>
+                        <button class="bg-gray-100 hover:bg-gray-200 text-gray-700 font-bold py-2 rounded border transition text-sm sm:text-base opacity-50 cursor-not-allowed" onclick="redo()" id="redo-btn" disabled>Redo ↪</button>
+                    </div>
+
+                    <button class="col-span-3 bg-red-50 hover:bg-red-100 text-red-700 font-bold py-2 rounded border transition mt-1 text-sm sm:text-base" onclick="inputDigit(0, 'all')" id="del-btn">Delete (⌫)</button>
+                    <button class="col-span-3 bg-blue-50 hover:bg-blue-100 text-blue-700 font-bold py-2 rounded border transition mt-1 text-sm sm:text-base" onclick="autoFillCorners()" id="autofill-btn">Auto-Fill Corners (✎)</button>
+                </div>
+
+                <div class="mt-4 sm:mt-6 text-xs text-gray-500 space-y-1 sm:space-y-2 border-t pt-4">
+                    <p class="font-bold text-gray-700 uppercase mb-1" id="kbd-title">Keyboard Shortcuts</p>
+                    <p id="kbd-1">• <span class="font-bold">Ctrl+Click:</span> Multi-select</p>
+                    <p id="kbd-2">• <span class="font-bold">Digit:</span> Follows selected menu</p>
+                    <p id="kbd-3">• <span class="font-bold">Shift+Digit:</span> Force Corner Mark</p>
+                    <p id="kbd-4">• <span class="font-bold">Ctrl+Digit:</span> Force Center Mark</p>
+                    <p id="kbd-5">• <span class="font-bold">Del/Bksp:</span> Clear all cell marks</p>
+                    <p id="kbd-6">• <span class="font-bold">Ctrl+Z/Y:</span> Undo / Redo</p>
+                    <p id="kbd-7">• <span class="font-bold">Arrows/WASD:</span> Move Selection</p>
+                </div>
+            </div>
+
+            <div class="mt-6 mb-12 flex flex-col items-center w-full min-h-[80px] xl:col-start-1">
+                <button onclick="submitGrid()" class="px-6 sm:px-10 py-3 sm:py-4 bg-green-600 text-white font-bold rounded-lg shadow hover:bg-green-700 text-lg sm:text-xl transition" id="submit-btn">Submit Answer</button>
+                <div id="submit-msg" class="text-lg sm:text-xl font-bold mt-4 opacity-0 transition-opacity duration-300 text-center max-w-2xl"></div>
+            </div>
+
+        </div>
+
+        <div class="w-full bg-white p-6 sm:p-10 rounded shadow text-gray-800 leading-relaxed border" id="rules-container"></div>
+
+        <div class="mt-8 w-full bg-white p-6 sm:p-10 rounded shadow border" id="solvers-container">
+            <h2 class="text-xl sm:text-2xl font-bold mb-2" id="solvers-title">Hall of Fame - Official Solvers</h2>
+            <p class="text-sm sm:text-base text-gray-600 mb-6" id="solvers-desc">A huge congratulations to the players who successfully solved this puzzle entirely by hand!</p>
+
+            <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse border border-gray-200">
+                    <thead>
+			<tr class="bg-gray-100 text-gray-700">
+                            <th class="p-3 border-b font-bold w-16 text-center">#</th>
+                            <th class="p-3 border-b font-bold" id="hof-col-player">Player</th>
+                            <th class="p-3 border-b font-bold w-32" id="hof-col-date">Date</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr class="border-b hover:bg-gray-50 transition">
+                            <td class="p-3 text-center font-bold text-yellow-500 text-lg">🥇</td>
+                            <td class="p-3 font-bold text-gray-800">Aliuqa <span class="font-normal text-gray-500 text-sm">[Mahjong en Gâtine]</span></td>
+                            <td class="p-3 text-gray-600 text-sm">2026-03-12 23h33</td>
+                        </tr>
+                        <tr class="border-b hover:bg-gray-50 transition">
+                            <td class="p-3 text-center font-bold text-gray-500 text-lg">🥈</td>
+                            <td class="p-3 font-bold text-gray-800">Carl B.</td>
+                            <td class="p-3 text-gray-600 text-sm">2026-03-13 7h59</td>
+                        </tr>
+                        <tr class="border-b hover:bg-gray-50 transition">
+                            <td class="p-3 text-center font-bold text-brown-500 text-lg">🥉</td>
+                            <td class="p-3 font-bold text-gray-800">Tinecro <span class="font-normal text-gray-500 text-sm">[TNT]</span></td>
+                            <td class="p-3 text-gray-600 text-sm">2026-03-13 16h37</td>
+                        </tr>
+                        <tr class="border-b hover:bg-gray-50 transition">
+                            <td class="p-3 text-center font-bold text-black-500 text-lg">4</td>
+                            <td class="p-3 font-bold text-gray-800">Aimzz</td>
+                            <td class="p-3 text-gray-600 text-sm">2026-03-13 18h40</td>
+                        </tr>
+                        <tr class="border-b hover:bg-gray-50 transition">
+                            <td class="p-3 text-center font-bold text-black-500 text-lg">5</td>
+                            <td class="p-3 font-bold text-gray-800">Team Contrecoloc <span class="font-normal text-gray-500 text-sm">[Évriichi]</span></td>
+                            <td class="p-3 text-gray-600 text-sm">2026-03-14 00h30</td>
+                        </tr>
+                        <tr class="border-b hover:bg-gray-50 transition">
+                            <td class="p-3 text-center font-bold text-black-500 text-lg">6</td>
+                            <td class="p-3 font-bold text-gray-800">Neral <span class="font-normal text-gray-500 text-sm">[TNT]</span></td>
+                            <td class="p-3 text-gray-600 text-sm">2026-03-14 02h03</td>
+                        </tr>
+                        <tr class="border-b hover:bg-gray-50 transition">
+                            <td class="p-3 text-center font-bold text-black-500 text-lg">7</td>
+                            <td class="p-3 font-bold text-gray-800">RhythmParasite <span class="font-normal text-gray-500 text-sm">[Aalto Daigaku Maajanbu]</span></td>
+                            <td class="p-3 text-gray-600 text-sm">2026-03-14 02h09</td>
+                        </tr>
+                        <tr class="border-b hover:bg-gray-50 transition">
+                            <td class="p-3 text-center font-bold text-black-500 text-lg">8</td>
+                            <td class="p-3 font-bold text-gray-800">Dasny</td>
+                            <td class="p-3 text-gray-600 text-sm">2026-03-14 12h07</td>
+                        </tr>
+                        <tr class="border-b hover:bg-gray-50 transition">
+                            <td class="p-3 text-center font-bold text-black-500 text-lg">9</td>
+                            <td class="p-3 font-bold text-gray-800">TheReed <span class="font-normal text-gray-500 text-sm">[Ron'Alpes]</span></td>
+                            <td class="p-3 text-gray-600 text-sm">2026-03-15 21h46</td>
+                        </tr>
+                        <tr class="border-b hover:bg-gray-50 transition">
+                            <td class="p-3 text-center font-bold text-black-500 text-lg">10</td>
+                            <td class="p-3 font-bold text-gray-800">Swell <span class="font-normal text-gray-500 text-sm">[Nantes]</span></td>
+                            <td class="p-3 text-gray-600 text-sm">2026-03-16 01h41</td>
+                        </tr>
+                        <tr class="border-b hover:bg-gray-50 transition">
+                            <td class="p-3 text-center font-bold text-black-500 text-lg">11</td>
+                            <td class="p-3 font-bold text-gray-800">Melchior Besançon</td>
+                            <td class="p-3 text-gray-600 text-sm">2026-03-16 10h04</td>
+                        </tr>
+                        <tr class="border-b hover:bg-gray-50 transition">
+                            <td class="p-3 text-center font-bold text-black-500 text-lg">12</td>
+                            <td class="p-3 font-bold text-gray-800">Ditto <span class="font-normal text-gray-500 text-sm">[Franklin Riichi Mahjong]</span></td>
+                            <td class="p-3 text-gray-600 text-sm">2026-03-16 13h54</td>
+                        </tr>
+                        <tr class="border-b hover:bg-gray-50 transition">
+                            <td class="p-3 text-center font-bold text-black-500 text-lg">13</td>
+                            <td class="p-3 font-bold text-gray-800">Moko <span class="font-normal text-gray-500 text-sm">[Breizh Mahjong]</span></td>
+                            <td class="p-3 text-gray-600 text-sm">2026-06-21 18h08</td>
+                        </tr>
+                        </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="mt-8 w-full bg-white p-6 sm:p-10 rounded shadow border">
+            <h2 class="text-xl sm:text-2xl font-bold mb-2" id="checker-title">Yaku Checker</h2>
+            <p class="text-sm sm:text-base text-gray-600 mb-6" id="checker-desc">Enter 14 digits (1-9) to check their valid Yakus.</p>
+            <input type="text" id="yaku-checker-input" maxlength="14" class="w-full border-2 border-gray-300 p-3 sm:p-4 text-xl sm:text-3xl tracking-[0.2em] sm:tracking-[0.5em] text-center rounded focus:border-indigo-500 outline-none transition font-bold" placeholder="11123456789999">
+            <div id="yaku-checker-result" class="mt-6 min-h-[60px] font-bold text-center text-lg sm:text-xl text-indigo-700 leading-loose"></div>
+        </div>
+
+    </div>
+
+    <script src="hands_data.js"></script>
+    <script src="script.js"></script>
+</body>
+</html>

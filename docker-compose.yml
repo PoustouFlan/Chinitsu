@@ -1,0 +1,16 @@
+version: '3.8'
+
+services:
+  chinitsu:
+    image: nginx:alpine
+    container_name: chinitsu
+    volumes:
+      - /var/www/chinitsu:/usr/share/nginx/html:ro
+    networks:
+      - web
+    restart: unless-stopped
+
+networks:
+  web:
+    external: true
+
